@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a1720">
+<title>Titanfallen · Age of Colossi</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07121b;color:#eef7fa;font:16px/1.5 system-ui, sans-serif}main{min-height:100svh;position:relative;display:flex;align-items:center;padding:7vw;background:linear-gradient(90deg,#04131dfa,rgba(5,20,31,.72) 38%,transparent 76%),linear-gradient(0deg,#06121cdb,transparent 32%),url(cover.png) center/cover}
+header,footer{position:absolute;left:7vw;right:7vw;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}header{top:5vh;letter-spacing:.16em;font-size:11px;font-weight:650}footer{bottom:5vh;font-size:13px;color:#c4d6df}a{color:inherit;text-underline-offset:5px}section{max-width:660px;padding:90px 0}h1{font-size:clamp(42px,7vw,132px);line-height:1;letter-spacing:-.055em;margin:12px 0 22px;font-weight:780}small{letter-spacing:.36em;color:#ffc182;font-weight:650}p{max-width:29em;font-size:clamp(16px,1.45vw,22px);color:#dce9ee;margin-bottom:38px}button{font:inherit;font-weight:700;color:#061824;background:#95e9e9;border:0;padding:17px 27px;cursor:pointer}button:hover{background:#cbffff}button:focus-visible{outline:3px solid #fff;outline-offset:6px}button:disabled{cursor:wait}nav{display:flex;gap:26px;align-items:center;flex-wrap:wrap}#hint{margin-top:20px;font-size:14px;color:#c4d6df;max-width:40em}#status{margin-top:16px;color:#ffce98}progress{display:block;width:min(360px,84vw);height:6px;accent-color:#95e9e9}progress[hidden]{display:none}
+canvas{display:none;outline:0}body.run{overflow:hidden;background:#02070a}body.run main{display:none}body.run canvas{position:fixed;inset:0;margin:auto;display:block;width:min(100vw,177.778vh)!important;height:min(100vh,56.25vw)!important}
+@media(max-width:720px){main{background-position:70% center;box-shadow:inset 0 0 0 100vmax #06131e66}header,footer{font-size:11px}section{padding:115px 0}h1{font-size:12vw}}
+</style>
+</head>
+<body>
+<main>
+<header><span>◈ &nbsp; TITANFALLEN</span><span>EARLY BUILD &nbsp; / &nbsp; 0.1</span></header>
+<section>
+<small>AGE OF COLOSSI</small>
+<h1>TITANFALLEN</h1>
+<p>Walk among giants. Wake a three-kilometre machine and take the pilot’s seat above the clouds.</p>
+<nav><button id="play">Play in browser &nbsp; ▶</button><a href="https://github.com/ronen4109/titanfallen/releases/download/v0.1.0/Titanfallen-Windows-x64.zip">Download for Windows ↗</a></nav>
+<div id="hint">Desktop · Keyboard and mouse · WebGL 2<br>WASD move &nbsp; E interact &nbsp; P pause &nbsp; K save &nbsp; L load</div>
+<div id="status" role="status"></div><progress id="bar" hidden></progress>
+</section>
+<footer><span>Single player &nbsp; / &nbsp; Saves stay in this browser</span><a href="https://github.com/ronen4109/titanfallen#readme" target="_blank" rel="noopener">Field guide ↗</a></footer>
+</main>
+<canvas id="canvas" width="1280" height="720" tabindex="0">WebGL 2 required.</canvas>
+<script src="game.js"></script>
+<script>
+const play=document.querySelector('#play'),statusLine=document.querySelector('#status'),bar=document.querySelector('#bar'),canvas=document.querySelector('canvas');
+canvas.oncontextmenu=e=>e.preventDefault();
+play.onclick=async()=>{
+ play.disabled=true;play.textContent='Launching…';bar.hidden=false;
+ try{
+ if(typeof Engine==='undefined')throw Error('The game loader did not download. Refresh to retry.');
+ if(!document.createElement('canvas').getContext('webgl2'))throw Error('WebGL 2 is unavailable. Enable hardware acceleration or use the Windows download.');
+ const engine=new Engine({executable:'game',canvas,canvasResizePolicy:0,focusCanvas:true,fileSizes:{"game.pck":93200,"game.wasm":43699190}});
+ statusLine.textContent='Downloading the world…';
+ await engine.startGame({onProgress:(n,total)=>{if(total>0){bar.max=total;bar.value=n;if(n>=total)statusLine.textContent='Building the terrain…'}}});
+ document.body.classList.add('run');canvas.focus();
+ }catch(e){statusLine.textContent=String(e);play.disabled=false;play.textContent='Retry';bar.hidden=true}
+};
+</script>
+</body></html>
+
